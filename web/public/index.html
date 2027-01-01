@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d1014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TrueID">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>TrueID</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><img src="./icons/icon-192.png" alt="" width="46" height="46"><h1>True<span>ID</span></h1></div>
+      <button class="icon-button" id="settingsButton" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/><path d="m10 2-.7 2.5-2.1 1.2-2.5-.6-2 3.5 1.8 1.9v3L2.7 15l2 3.5 2.5-.6 2.1 1.2.7 2.9h4l.7-2.9 2.1-1.2 2.5.6 2-3.5-1.8-1.5v-3l1.8-1.9-2-3.5-2.5.6-2.1-1.2L14 2Z"/></svg>
+      </button>
+    </header>
+    <section id="scannerScreen">
+      <div class="section-heading"><div><h2>Scan an ID</h2><p>Back of a US driver’s license or state ID</p></div><span class="age-pill" id="agePill">21+</span></div>
+      <div class="camera" id="camera">
+        <video id="preview" autoplay playsinline muted hidden aria-label="Live rear camera preview"></video>
+        <div id="cameraPlaceholder" class="placeholder">
+          <div class="scan-symbol"><svg viewBox="0 0 120 75" fill="none" aria-hidden="true"><path d="M24 5H6v18M96 5h18v18M6 52v18h18M114 52v18H96" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 25v25m8-25v25m7-25v25m10-25v25m7-25v25m10-25v25m7-25v25m12-25v25m7-25v25" stroke="currentColor" stroke-width="3"/><path d="M45 25v25m33-25v25" stroke="currentColor" stroke-width="6"/></svg></div>
+          <strong>Ready to scan</strong><p>Enable your camera to get started.</p>
+        </div>
+        <div class="guide" id="guide" hidden aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="camera-bottom" id="cameraControls" hidden><span class="camera-label"><i></i> PDF417</span><button class="icon-button torch" type="button" id="torchButton" aria-label="Toggle flashlight" hidden>Light</button></div>
+      </div>
+      <p class="status" id="scanStatus" role="status">Your camera is off.</p>
+      <button class="primary" id="startButton" type="button">Start scanning</button>
+      <button class="secondary" id="stopButton" type="button" hidden>Stop scanning</button>
+      <button class="secondary" id="photoButton" type="button">Scan an image instead</button>
+      <input id="photoInput" type="file" accept="image/*" hidden>
+    </section>
+    <section id="resultScreen" hidden aria-live="polite">
+      <div class="result" id="resultCard">
+        <div class="result-mark" id="resultMark" aria-hidden="true"></div>
+        <h2 id="resultTitle"></h2>
+        <div id="resultAge" class="result-age" hidden><strong id="ageValue"></strong><span id="ageDescription"></span></div>
+        <p id="resultDetail"></p>
+      </div>
+      <dl id="resultFields" class="fields" hidden><div><dt>Date of birth</dt><dd id="birthValue"></dd></div><div><dt>ID expiration</dt><dd id="expiryValue"></dd></div><div><dt>Address region</dt><dd id="regionValue"></dd></div></dl>
+      <p class="warning">Barcode data only. Authenticity and identity are not verified.</p>
+      <button class="primary" id="nextButton" type="button">Scan next ID</button>
+    </section>
+    <section id="settingsScreen" hidden>
+      <div class="section-heading"><h2>Settings</h2><button class="small-button" id="doneButton" type="button">Done</button></div>
+      <div class="settings-row"><div><label for="ageSelect">Minimum age</label><p>Set your venue’s age requirement.</p></div><select id="ageSelect" aria-label="Minimum age"></select></div>
+      <div class="settings-row"><div><label for="feedbackToggle">Vibration feedback</label><p>On supported devices only.</p></div><input type="checkbox" id="feedbackToggle" role="switch"></div>
+      <div class="settings-row"><div><strong>Privacy</strong><p>Only your preferences are stored. Scan results are cleared when you leave this screen or app.</p></div></div>
+      <div class="settings-row"><div><strong>Version 0.2.0</strong><p>US AAMVA versions 04–10. Unsupported barcodes require manual review.</p></div></div>
+    </section>
+    <aside class="privacy"><div class="privacy-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22c5-3 8-6 8-12V5l-8-3-8 3v5c0 6 3 9 8 12Z"/><path d="m8 12 3 3 5-6"/></svg><strong>Private &amp; offline</strong></div><p>No scan history, accounts or ID uploads. Always compare the result to the physical ID and its presenter.</p><p id="offlineStatus" class="offline-status" role="status">Preparing offline access…</p></aside>
+    <footer>TrueID <span>·</span> <span>v0.2.0</span></footer>
+  </main>
+</body>
+</html>
